@@ -52,7 +52,7 @@ function formatTime(date: Date): string {
 function App() {
   const [screen, setScreen] = useState<Screen>("today");
 
-  // ✅ Initialize entries directly from localStorage (so refresh works)
+  // Initialize from localStorage so refresh works
   const [mealEntries, setMealEntries] = useState<MealEntry[]>(() => {
     try {
       const raw = localStorage.getItem(MEAL_STORAGE_KEY);
@@ -94,7 +94,7 @@ function App() {
   const [bloodFlag, setBloodFlag] = useState<BloodFlag>("no");
   const [stoolNote, setStoolNote] = useState("");
 
-  // ✅ Only WRITE to localStorage when entries change
+  // Persist to localStorage when entries change
   useEffect(() => {
     localStorage.setItem(MEAL_STORAGE_KEY, JSON.stringify(mealEntries));
   }, [mealEntries]);
@@ -277,83 +277,139 @@ function App() {
         )}
 
         {screen === "gas" && (
-          <form onSubmit={handleSaveGas}>
-            <h2>Gas / Bloating</h2>
+          <section className="card today-card">
+            <h2 className="card-title">Gas / Bloating</h2>
+            <form onSubmit={handleSaveGas}>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>Gas level</div>
+                <select
+                  value={gasLevel}
+                  onChange={(e) => setGasLevel(e.target.value as GasLevel)}
+                  style={{ width: "100%" }}
+                >
+                  <option value="none">None</option>
+                  <option value="mild">Mild</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="severe">Severe</option>
+                </select>
+              </div>
 
-            <select
-              value={gasLevel}
-              onChange={(e) => setGasLevel(e.target.value as GasLevel)}
-            >
-              <option value="none">None</option>
-              <option value="mild">Mild</option>
-              <option value="moderate">Moderate</option>
-              <option value="severe">Severe</option>
-            </select>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>Bloating level</div>
+                <select
+                  value={bloatLevel}
+                  onChange={(e) =>
+                    setBloatLevel(e.target.value as BloatLevel)
+                  }
+                  style={{ width: "100%" }}
+                >
+                  <option value="none">None</option>
+                  <option value="mild">Mild</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="severe">Severe</option>
+                </select>
+              </div>
 
-            <select
-              value={bloatLevel}
-              onChange={(e) => setBloatLevel(e.target.value as BloatLevel)}
-            >
-              <option value="none">None</option>
-              <option value="mild">Mild</option>
-              <option value="moderate">Moderate</option>
-              <option value="severe">Severe</option>
-            </select>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>
+                  Optional notes (what it felt like, what you tried)
+                </div>
+                <textarea
+                  value={gasNote}
+                  onChange={(e) => setGasNote(e.target.value)}
+                  style={{ width: "100%", minHeight: "4rem" }}
+                />
+              </div>
 
-            <textarea
-              value={gasNote}
-              onChange={(e) => setGasNote(e.target.value)}
-            />
-
-            <button type="submit">Save</button>
-            <button type="button" onClick={() => setScreen("today")}>
-              Cancel
-            </button>
-          </form>
+              <button type="submit">Save</button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGasNote("");
+                  setScreen("today");
+                }}
+                style={{ marginLeft: "0.5rem" }}
+              >
+                Cancel
+              </button>
+            </form>
+          </section>
         )}
 
         {screen === "stool" && (
-          <form onSubmit={handleSaveStool}>
-            <h2>Stool</h2>
+          <section className="card today-card">
+            <h2 className="card-title">Stool / Bowel Movement</h2>
+            <form onSubmit={handleSaveStool}>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>Stool type</div>
+                <select
+                  value={stoolType}
+                  onChange={(e) =>
+                    setStoolType(e.target.value as StoolType)
+                  }
+                  style={{ width: "100%" }}
+                >
+                  <option value="soft">Soft</option>
+                  <option value="formed">Formed</option>
+                  <option value="loose">Loose</option>
+                  <option value="watery">Watery</option>
+                </select>
+              </div>
 
-            <select
-              value={stoolType}
-              onChange={(e) => setStoolType(e.target.value as StoolType)}
-            >
-              <option value="soft">Soft</option>
-              <option value="formed">Formed</option>
-              <option value="loose">Loose</option>
-              <option value="watery">Watery</option>
-            </select>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>Urgency</div>
+                <select
+                  value={urgency}
+                  onChange={(e) =>
+                    setUrgency(e.target.value as UrgencyLevel)
+                  }
+                  style={{ width: "100%" }}
+                >
+                  <option value="calm">Calm</option>
+                  <option value="rushed">Rushed</option>
+                  <option value="couldnt-wait">Couldn't wait</option>
+                </select>
+              </div>
 
-            <select
-              value={urgency}
-              onChange={(e) => setUrgency(e.target.value as UrgencyLevel)}
-            >
-              <option value="calm">Calm</option>
-              <option value="rushed">Rushed</option>
-              <option value="couldnt-wait">Couldn't wait</option>
-            </select>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>Blood?</div>
+                <select
+                  value={bloodFlag}
+                  onChange={(e) =>
+                    setBloodFlag(e.target.value as BloodFlag)
+                  }
+                  style={{ width: "100%" }}
+                >
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                  <option value="unsure">Unsure</option>
+                </select>
+              </div>
 
-            <select
-              value={bloodFlag}
-              onChange={(e) => setBloodFlag(e.target.value as BloodFlag)}
-            >
-              <option value="no">No</option>
-              <option value="yes">Yes</option>
-              <option value="unsure">Unsure</option>
-            </select>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>
+                  Optional notes (pain, gas relief, anything else)
+                </div>
+                <textarea
+                  value={stoolNote}
+                  onChange={(e) => setStoolNote(e.target.value)}
+                  style={{ width: "100%", minHeight: "4rem" }}
+                />
+              </div>
 
-            <textarea
-              value={stoolNote}
-              onChange={(e) => setStoolNote(e.target.value)}
-            />
-
-            <button type="submit">Save</button>
-            <button type="button" onClick={() => setScreen("today")}>
-              Cancel
-            </button>
-          </form>
+              <button type="submit">Save</button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStoolNote("");
+                  setScreen("today");
+                }}
+                style={{ marginLeft: "0.5rem" }}
+              >
+                Cancel
+              </button>
+            </form>
+          </section>
         )}
       </main>
 
