@@ -167,3 +167,26 @@
   font-size: 12px;
   white-space: nowrap;
 }
+/* === Apple-style inputs for Meal screen === */
+
+.meal-card input,
+.meal-card textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+}
+
+.meal-card input::placeholder,
+.meal-card textarea::placeholder {
+  color: rgba(255,255,255,0.45);
+}
+
+.meal-card textarea {
+  min-height: 80px;
+  resize: none;
+}
