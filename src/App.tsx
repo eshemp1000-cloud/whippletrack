@@ -107,6 +107,19 @@ function App() {
     localStorage.setItem(STOOL_STORAGE_KEY, JSON.stringify(stoolEntries));
   }, [stoolEntries]);
 
+  // Delete helpers
+  const deleteMeal = (id: number) => {
+    setMealEntries(prev => prev.filter(e => e.id !== id));
+  };
+
+  const deleteGas = (id: number) => {
+    setGasEntries(prev => prev.filter(e => e.id !== id));
+  };
+
+  const deleteStool = (id: number) => {
+    setStoolEntries(prev => prev.filter(e => e.id !== id));
+  };
+
   const handleSaveMeal = (event: FormEvent) => {
     event.preventDefault();
     const now = new Date();
@@ -123,7 +136,7 @@ function App() {
       note: mealNote.trim() ? mealNote.trim() : undefined,
     };
 
-    setMealEntries((prev) => [newEntry, ...prev]);
+    setMealEntries(prev => [newEntry, ...prev]);
     setMealDescription("");
     setMealNote("");
     setScreen("today");
@@ -141,7 +154,7 @@ function App() {
       note: gasNote.trim() ? gasNote.trim() : undefined,
     };
 
-    setGasEntries((prev) => [newEntry, ...prev]);
+    setGasEntries(prev => [newEntry, ...prev]);
     setGasNote("");
     setScreen("today");
   };
@@ -161,7 +174,7 @@ function App() {
       note: stoolNote.trim() ? stoolNote.trim() : undefined,
     };
 
-    setStoolEntries((prev) => [newEntry, ...prev]);
+    setStoolEntries(prev => [newEntry, ...prev]);
     setStoolNote("");
     setScreen("today");
   };
@@ -177,19 +190,19 @@ function App() {
   }
 
   const logItems: LogItem[] = [
-    ...mealEntries.map<LogItem>((m) => ({
+    ...mealEntries.map<LogItem>(m => ({
       id: m.id,
       createdAt: m.createdAt,
       type: "meal",
       text: `Meal: ${m.description}`,
     })),
-    ...gasEntries.map<LogItem>((g) => ({
+    ...gasEntries.map<LogItem>(g => ({
       id: g.id,
       createdAt: g.createdAt,
       type: "gas",
       text: `Gas: ${g.gasLevel} gas • ${g.bloatLevel} bloating`,
     })),
-    ...stoolEntries.map<LogItem>((s) => ({
+    ...stoolEntries.map<LogItem>(s => ({
       id: s.id,
       createdAt: s.createdAt,
       type: "stool",
@@ -244,29 +257,55 @@ function App() {
 
               <h3>Recent log</h3>
 
+              <button
+                onClick={() => {
+                  setMealEntries([]);
+                  setGasEntries([]);
+                  setStoolEntries([]);
+                  localStorage.removeItem(MEAL_STORAGE_KEY);
+                  localStorage.removeItem(GAS_STORAGE_KEY);
+                  localStorage.removeItem(STOOL_STORAGE_KEY);
+                }}
+                style={{ marginBottom: "0.75rem" }}
+              >
+                Clear All Logs
+              </button>
+
               {hasAnyLogs && (
                 <div className="today-summary">{summaryText}</div>
               )}
 
-                         {logItems.length === 0 && <div>No entries yet.</div>}
+              {logItems.length === 0 && <div>No entries yet.</div>}
 
-           {logItems.map((item) => (
-             <div
-               key={`${item.type}-${item.id}`}
-               className="log-row"
-             >
-               <span className={`log-label log-${item.type.toUpperCase()}`}>
+              {logItems.map(item => (
+                <div
+                  key={`${item.type}-${item.id}`}
+                  className="log-row"
+                >
+                  <span
+                    className={`log-label log-${item.type.toUpperCase()}`}
+                  >
+                    {item.type.toUpperCase()}
+                  </span>
 
+                  <span className="log-text">
+                    {item.text.replace(/^Meal:\s*/i, "")}
+                  </span>
 
-                 {item.type.toUpperCase()}
-               </span>
-               <span className="log-text"> {item.text.replace(/^Meal:\s*/i, "")}</span>
+                  <span className="log-time">• {item.createdAt}</span>
 
-               <span className="log-time">• {item.createdAt}</span>
-
-             </div>
-           ))}
-
+                  <button
+                    onClick={() => {
+                      if (item.type === "meal") deleteMeal(item.id);
+                      if (item.type === "gas") deleteGas(item.id);
+                      if (item.type === "stool") deleteStool(item.id);
+                    }}
+                    style={{ marginLeft: "0.5rem" }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
             </section>
           </div>
         )}
@@ -280,7 +319,7 @@ function App() {
                 <input
                   type="text"
                   value={mealDescription}
-                  onChange={(e) => setMealDescription(e.target.value)}
+                  onChange={e => setMealDescription(e.target.value)}
                   style={{ width: "100%" }}
                 />
               </div>
@@ -291,7 +330,7 @@ function App() {
                 </div>
                 <textarea
                   value={mealNote}
-                  onChange={(e) => setMealNote(e.target.value)}
+                  onChange={e => setMealNote(e.target.value)}
                   style={{ width: "100%", minHeight: "4rem" }}
                 />
               </div>
@@ -320,7 +359,7 @@ function App() {
                 <div style={{ marginBottom: "0.25rem" }}>Gas level</div>
                 <select
                   value={gasLevel}
-                  onChange={(e) => setGasLevel(e.target.value as GasLevel)}
+                  onChange={e => setGasLevel(e.target.value as GasLevel)}
                   style={{ width: "100%" }}
                 >
                   <option value="none">None</option>
@@ -334,7 +373,7 @@ function App() {
                 <div style={{ marginBottom: "0.25rem" }}>Bloating level</div>
                 <select
                   value={bloatLevel}
-                  onChange={(e) =>
+                  onChange={e =>
                     setBloatLevel(e.target.value as BloatLevel)
                   }
                   style={{ width: "100%" }}
@@ -352,7 +391,7 @@ function App() {
                 </div>
                 <textarea
                   value={gasNote}
-                  onChange={(e) => setGasNote(e.target.value)}
+                  onChange={e => setGasNote(e.target.value)}
                   style={{ width: "100%", minHeight: "4rem" }}
                 />
               </div>
@@ -380,7 +419,7 @@ function App() {
                 <div style={{ marginBottom: "0.25rem" }}>Stool type</div>
                 <select
                   value={stoolType}
-                  onChange={(e) =>
+                  onChange={e =>
                     setStoolType(e.target.value as StoolType)
                   }
                   style={{ width: "100%" }}
@@ -396,7 +435,7 @@ function App() {
                 <div style={{ marginBottom: "0.25rem" }}>Urgency</div>
                 <select
                   value={urgency}
-                  onChange={(e) =>
+                  onChange={e =>
                     setUrgency(e.target.value as UrgencyLevel)
                   }
                   style={{ width: "100%" }}
@@ -411,7 +450,7 @@ function App() {
                 <div style={{ marginBottom: "0.25rem" }}>Blood?</div>
                 <select
                   value={bloodFlag}
-                  onChange={(e) =>
+                  onChange={e =>
                     setBloodFlag(e.target.value as BloodFlag)
                   }
                   style={{ width: "100%" }}
@@ -428,7 +467,7 @@ function App() {
                 </div>
                 <textarea
                   value={stoolNote}
-                  onChange={(e) => setStoolNote(e.target.value)}
+                  onChange={e => setStoolNote(e.target.value)}
                   style={{ width: "100%", minHeight: "4rem" }}
                 />
               </div>

@@ -190,3 +190,18 @@
   min-height: 80px;
   resize: none;
 }
+.log-row button {
+  background: rgba(255, 80, 80, 0.08);
+  border: 1px solid rgba(255, 80, 80, 0.25);
+  color: #ff9a9a;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10px;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+
+.log-row button:hover {
+  background: rgba(255, 80, 80, 0.3);
+}
