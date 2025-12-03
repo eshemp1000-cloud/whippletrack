@@ -12,6 +12,13 @@ type PainLevel = "none" | "mild" | "strong";
 type GasRelief = "no-change" | "some-relief" | "big-relief";
 type BloodFlag = "no" | "yes" | "unsure";
 
+interface MealEntry {
+  id: number;
+  createdAt: string;
+  description: string;
+  note?: string;
+}
+
 interface GasEntry {
   id: number;
   createdAt: string;
@@ -31,6 +38,7 @@ interface StoolEntry {
   note?: string;
 }
 
+const MEAL_STORAGE_KEY = "whippletrack_meal_entries";
 const GAS_STORAGE_KEY = "whippletrack_gas_entries";
 const STOOL_STORAGE_KEY = "whippletrack_stool_entries";
 
@@ -44,8 +52,12 @@ function formatTime(date: Date): string {
 function App() {
   const [screen, setScreen] = useState<Screen>("today");
 
+  const [mealEntries, setMealEntries] = useState<MealEntry[]>([]);
   const [gasEntries, setGasEntries] = useState<GasEntry[]>([]);
   const [stoolEntries, setStoolEntries] = useState<StoolEntry[]>([]);
+
+  const [mealDescription, setMealDescription] = useState("");
+  const [mealNote, setMealNote] = useState("");
 
   const [gasLevel, setGasLevel] = useState<GasLevel>("mild");
   const [bloatLevel, setBloatLevel] = useState<BloatLevel>("mild");
@@ -58,13 +70,22 @@ function App() {
   const [bloodFlag, setBloodFlag] = useState<BloodFlag>("no");
   const [stoolNote, setStoolNote] = useState("");
 
+  // Load from localStorage on first mount
   useEffect(() => {
+    const rawMeals = localStorage.getItem(MEAL_STORAGE_KEY);
+    if (rawMeals) setMealEntries(JSON.parse(rawMeals));
+
     const rawGas = localStorage.getItem(GAS_STORAGE_KEY);
     if (rawGas) setGasEntries(JSON.parse(rawGas));
 
     const rawStool = localStorage.getItem(STOOL_STORAGE_KEY);
     if (rawStool) setStoolEntries(JSON.parse(rawStool));
   }, []);
+
+  // Persist to localStorage whenever entries change
+  useEffect(() => {
+    localStorage.setItem(MEAL_STORAGE_KEY, JSON.stringify(mealEntries));
+  }, [mealEntries]);
 
   useEffect(() => {
     localStorage.setItem(GAS_STORAGE_KEY, JSON.stringify(gasEntries));
@@ -73,6 +94,29 @@ function App() {
   useEffect(() => {
     localStorage.setItem(STOOL_STORAGE_KEY, JSON.stringify(stoolEntries));
   }, [stoolEntries]);
+
+  const handleSaveMeal = (event: FormEvent) => {
+    event.preventDefault();
+    const now = new Date();
+
+    if (!mealDescription.trim() && !mealNote.trim()) {
+      // Nothing meaningful entered; just go back
+      setScreen("today");
+      return;
+    }
+
+    const newEntry: MealEntry = {
+      id: now.getTime(),
+      createdAt: formatTime(now),
+      description: mealDescription.trim() || "Meal logged",
+      note: mealNote.trim() ? mealNote.trim() : undefined,
+    };
+
+    setMealEntries((prev) => [newEntry, ...prev]);
+    setMealDescription("");
+    setMealNote("");
+    setScreen("today");
+  };
 
   const handleSaveGas = (event: FormEvent) => {
     event.preventDefault();
@@ -111,6 +155,7 @@ function App() {
     setScreen("today");
   };
 
+  const latestMeal = mealEntries[0];
   const latestGas = gasEntries[0];
   const latestStool = stoolEntries[0];
 
@@ -139,6 +184,12 @@ function App() {
 
               <h3>Recent log</h3>
 
+              {latestMeal && (
+                <div>
+                  {latestMeal.description} • {latestMeal.createdAt}
+                </div>
+              )}
+
               {latestGas && (
                 <div>
                   {latestGas.gasLevel} gas • {latestGas.bloatLevel} bloating •{" "}
@@ -156,15 +207,43 @@ function App() {
         )}
 
         {screen === "meal" && (
-          <section className="card">
+          <section className="card today-card">
             <h2 className="card-title">Meal</h2>
-            <p>
-              Simple meal screen placeholder. You can log what you ate and how
-              you feel after in a future version.
-            </p>
-            <button type="button" onClick={() => setScreen("today")}>
-              Back to Today
-            </button>
+            <form onSubmit={handleSaveMeal}>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>What did you eat?</div>
+                <input
+                  type="text"
+                  value={mealDescription}
+                  onChange={(e) => setMealDescription(e.target.value)}
+                  style={{ width: "100%" }}
+                />
+              </div>
+
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>
+                  Optional notes (how you felt, timing, meds, etc.)
+                </div>
+                <textarea
+                  value={mealNote}
+                  onChange={(e) => setMealNote(e.target.value)}
+                  style={{ width: "100%", minHeight: "4rem" }}
+                />
+              </div>
+
+              <button type="submit">Save</button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMealDescription("");
+                  setMealNote("");
+                  setScreen("today");
+                }}
+                style={{ marginLeft: "0.5rem" }}
+              >
+                Cancel
+              </button>
+            </form>
           </section>
         )}
 
