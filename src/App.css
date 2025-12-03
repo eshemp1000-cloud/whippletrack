@@ -111,8 +111,9 @@
 /* Time tucked to the right */
 .log-time {
   margin-left: 0.75rem;
-  font-size: 0.75rem;
+  font-size: 11px;
   color: #9ca3af;
+  opacity: 0.7;
   white-space: nowrap;
 }
 .log-row {
@@ -127,11 +128,12 @@
 }
 
 .log-label {
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
+  opacity: 0.75;
 }
 
 /* Type-specific label colors */
@@ -153,6 +155,11 @@
 .log-text {
   flex: 1;
   opacity: 0.9;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .log-time {
