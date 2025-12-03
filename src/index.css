@@ -156,3 +156,22 @@ p {
   font-size: 13px;
   color: rgba(255,255,255,0.85);
 }
+.bottom-nav {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 28px;
+}
+.bottom-nav button {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.45);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bottom-nav button:hover {
+  background: rgba(255,255,255,0.18);
+}
