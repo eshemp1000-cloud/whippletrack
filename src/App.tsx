@@ -155,9 +155,38 @@ function App() {
     setScreen("today");
   };
 
-  const latestMeal = mealEntries[0];
-  const latestGas = gasEntries[0];
-  const latestStool = stoolEntries[0];
+  // Build unified recent log (meals + gas + stool) sorted by newest first
+  type LogItemType = "meal" | "gas" | "stool";
+
+  interface LogItem {
+    id: number;
+    createdAt: string;
+    type: LogItemType;
+    text: string;
+  }
+
+  const logItems: LogItem[] = [
+    ...mealEntries.map<LogItem>((m) => ({
+      id: m.id,
+      createdAt: m.createdAt,
+      type: "meal",
+      text: m.description,
+    })),
+    ...gasEntries.map<LogItem>((g) => ({
+      id: g.id,
+      createdAt: g.createdAt,
+      type: "gas",
+      text: `${g.gasLevel} gas • ${g.bloatLevel} bloating`,
+    })),
+    ...stoolEntries.map<LogItem>((s) => ({
+      id: s.id,
+      createdAt: s.createdAt,
+      type: "stool",
+      text: `${s.stoolType} stool`,
+    })),
+  ]
+    .sort((a, b) => b.id - a.id) // newest first
+    .slice(0, 10); // cap to last 10 items for now
 
   return (
     <div className="app-shell">
@@ -184,24 +213,13 @@ function App() {
 
               <h3>Recent log</h3>
 
-              {latestMeal && (
-                <div>
-                  {latestMeal.description} • {latestMeal.createdAt}
-                </div>
-              )}
+              {logItems.length === 0 && <div>No entries yet.</div>}
 
-              {latestGas && (
-                <div>
-                  {latestGas.gasLevel} gas • {latestGas.bloatLevel} bloating •{" "}
-                  {latestGas.createdAt}
+              {logItems.map((item) => (
+                <div key={`${item.type}-${item.id}`}>
+                  {item.text} • {item.createdAt}
                 </div>
-              )}
-
-              {latestStool && (
-                <div>
-                  {latestStool.stoolType} stool • {latestStool.createdAt}
-                </div>
-              )}
+              ))}
             </section>
           </div>
         )}
