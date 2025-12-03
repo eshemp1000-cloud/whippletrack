@@ -199,6 +199,26 @@ function App() {
     .sort((a, b) => b.id - a.id)
     .slice(0, 10);
 
+  // Simple overall summary (all-time counts)
+  const mealCount = mealEntries.length;
+  const gasCount = gasEntries.length;
+  const stoolCount = stoolEntries.length;
+  const hasAnyLogs = mealCount + gasCount + stoolCount > 0;
+
+  const summaryParts: string[] = [];
+  if (mealCount > 0) {
+    summaryParts.push(`${mealCount} meal${mealCount > 1 ? "s" : ""}`);
+  }
+  if (gasCount > 0) {
+    summaryParts.push(`${gasCount} gas log${gasCount > 1 ? "s" : ""}`);
+  }
+  if (stoolCount > 0) {
+    summaryParts.push(
+      `${stoolCount} stool log${stoolCount > 1 ? "s" : ""}`
+    );
+  }
+  const summaryText = hasAnyLogs ? `So far: ${summaryParts.join(" • ")}` : "";
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -224,13 +244,29 @@ function App() {
 
               <h3>Recent log</h3>
 
-              {logItems.length === 0 && <div>No entries yet.</div>}
+              {hasAnyLogs && (
+                <div className="today-summary">{summaryText}</div>
+              )}
 
-              {logItems.map((item) => (
-                <div key={`${item.type}-${item.id}`}>
-                  {item.text} • {item.createdAt}
-                </div>
-              ))}
+                         {logItems.length === 0 && <div>No entries yet.</div>}
+
+           {logItems.map((item) => (
+             <div
+               key={`${item.type}-${item.id}`}
+               className="log-row"
+             >
+               <span className={`log-label log-${item.type.toUpperCase()}`}>
+
+
+                 {item.type.toUpperCase()}
+               </span>
+               <span className="log-text"> {item.text.replace(/^Meal:\s*/i, "")}</span>
+
+               <span className="log-time">• {item.createdAt}</span>
+
+             </div>
+           ))}
+
             </section>
           </div>
         )}

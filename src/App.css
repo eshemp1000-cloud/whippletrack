@@ -68,3 +68,95 @@
 .today-card h3 ~ div:first-of-type {
   margin-top: 0.25rem;
 }
+/* Recent log rows */
+.log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.9rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  font-size: 0.85rem;
+}
+
+/* Small uppercase label at the start */
+.log-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin-right: 0.75rem;
+}
+
+/* Type-specific tints */
+.log-meal {
+  color: #fbbf77;
+}
+
+.log-gas {
+  color: #6ee7b7;
+}
+
+.log-stool {
+  color: #93c5fd;
+}
+
+/* Main text in the middle */
+.log-text {
+  flex: 1;
+  color: #e5e7eb;
+}
+
+/* Time tucked to the right */
+.log-time {
+  margin-left: 0.75rem;
+  font-size: 0.75rem;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+.log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  font-size: 14px;
+}
+
+.log-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Type-specific label colors */
+.log-meal {
+  background: rgba(120,180,255,0.2);
+  color: #9fcaff;
+}
+
+.log-gas {
+  background: rgba(255,200,120,0.2);
+  color: #ffd48a;
+}
+
+.log-stool {
+  background: rgba(180,255,180,0.2);
+  color: #baffc0;
+}
+
+.log-text {
+  flex: 1;
+  opacity: 0.9;
+}
+
+.log-time {
+  opacity: 0.5;
+  font-size: 12px;
+  white-space: nowrap;
+}
