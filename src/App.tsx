@@ -100,7 +100,6 @@ function App() {
     const now = new Date();
 
     if (!mealDescription.trim() && !mealNote.trim()) {
-      // Nothing meaningful entered; just go back
       setScreen("today");
       return;
     }
@@ -155,7 +154,7 @@ function App() {
     setScreen("today");
   };
 
-  // Build unified recent log (meals + gas + stool) sorted by newest first
+  // Unified recent log (meals + gas + stool), newest first, labeled
   type LogItemType = "meal" | "gas" | "stool";
 
   interface LogItem {
@@ -170,23 +169,23 @@ function App() {
       id: m.id,
       createdAt: m.createdAt,
       type: "meal",
-      text: m.description,
+      text: `Meal: ${m.description}`,
     })),
     ...gasEntries.map<LogItem>((g) => ({
       id: g.id,
       createdAt: g.createdAt,
       type: "gas",
-      text: `${g.gasLevel} gas • ${g.bloatLevel} bloating`,
+      text: `Gas: ${g.gasLevel} gas • ${g.bloatLevel} bloating`,
     })),
     ...stoolEntries.map<LogItem>((s) => ({
       id: s.id,
       createdAt: s.createdAt,
       type: "stool",
-      text: `${s.stoolType} stool`,
+      text: `Stool: ${s.stoolType} stool`,
     })),
   ]
-    .sort((a, b) => b.id - a.id) // newest first
-    .slice(0, 10); // cap to last 10 items for now
+    .sort((a, b) => b.id - a.id)
+    .slice(0, 10);
 
   return (
     <div className="app-shell">
