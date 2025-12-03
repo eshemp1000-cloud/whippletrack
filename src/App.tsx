@@ -280,7 +280,11 @@ function App() {
               {logItems.map(item => (
                 <div
                   key={`${item.type}-${item.id}`}
-                  className="log-row"
+                  
+                    className={`log-row log-${item.type}`}
+
+
+
                 >
                   <span
                     className={`log-label log-${item.type.toUpperCase()}`}
