@@ -126,7 +126,7 @@ function App() {
       <main className="screen">
         {screen === "today" && (
           <div>
-            <section className="card">
+            <section className="card today-card">
               <h2 className="card-title">Today</h2>
 
               <button onClick={() => setScreen("meal")}>Add Meal</button>
@@ -195,9 +195,7 @@ function App() {
 
             <select
               value={stoolType}
-              onChange={(e) =>
-                setStoolType(e.target.value as StoolType)
-              }
+              onChange={(e) => setStoolType(e.target.value as StoolType)}
             >
               <option value="soft">Soft</option>
               <option value="formed">Formed</option>
