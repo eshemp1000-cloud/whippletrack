@@ -130,7 +130,9 @@ function App() {
               <h2 className="card-title">Today</h2>
 
               <button onClick={() => setScreen("meal")}>Add Meal</button>
-              <button onClick={() => setScreen("gas")}>Add Gas / Bloating</button>
+              <button onClick={() => setScreen("gas")}>
+                Add Gas / Bloating
+              </button>
               <button onClick={() => setScreen("stool")}>
                 Add Stool / Bowel Movement
               </button>
@@ -151,6 +153,19 @@ function App() {
               )}
             </section>
           </div>
+        )}
+
+        {screen === "meal" && (
+          <section className="card">
+            <h2 className="card-title">Meal</h2>
+            <p>
+              Simple meal screen placeholder. You can log what you ate and how
+              you feel after in a future version.
+            </p>
+            <button type="button" onClick={() => setScreen("today")}>
+              Back to Today
+            </button>
+          </section>
         )}
 
         {screen === "gas" && (
@@ -205,9 +220,7 @@ function App() {
 
             <select
               value={urgency}
-              onChange={(e) =>
-                setUrgency(e.target.value as UrgencyLevel)
-              }
+              onChange={(e) => setUrgency(e.target.value as UrgencyLevel)}
             >
               <option value="calm">Calm</option>
               <option value="rushed">Rushed</option>
@@ -216,9 +229,7 @@ function App() {
 
             <select
               value={bloodFlag}
-              onChange={(e) =>
-                setBloodFlag(e.target.value as BloodFlag)
-              }
+              onChange={(e) => setBloodFlag(e.target.value as BloodFlag)}
             >
               <option value="no">No</option>
               <option value="yes">Yes</option>
