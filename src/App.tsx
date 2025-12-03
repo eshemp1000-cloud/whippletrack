@@ -52,9 +52,33 @@ function formatTime(date: Date): string {
 function App() {
   const [screen, setScreen] = useState<Screen>("today");
 
-  const [mealEntries, setMealEntries] = useState<MealEntry[]>([]);
-  const [gasEntries, setGasEntries] = useState<GasEntry[]>([]);
-  const [stoolEntries, setStoolEntries] = useState<StoolEntry[]>([]);
+  // ✅ Initialize entries directly from localStorage (so refresh works)
+  const [mealEntries, setMealEntries] = useState<MealEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(MEAL_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [gasEntries, setGasEntries] = useState<GasEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(GAS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [stoolEntries, setStoolEntries] = useState<StoolEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(STOOL_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [mealDescription, setMealDescription] = useState("");
   const [mealNote, setMealNote] = useState("");
@@ -70,19 +94,7 @@ function App() {
   const [bloodFlag, setBloodFlag] = useState<BloodFlag>("no");
   const [stoolNote, setStoolNote] = useState("");
 
-  // Load from localStorage on first mount
-  useEffect(() => {
-    const rawMeals = localStorage.getItem(MEAL_STORAGE_KEY);
-    if (rawMeals) setMealEntries(JSON.parse(rawMeals));
-
-    const rawGas = localStorage.getItem(GAS_STORAGE_KEY);
-    if (rawGas) setGasEntries(JSON.parse(rawGas));
-
-    const rawStool = localStorage.getItem(STOOL_STORAGE_KEY);
-    if (rawStool) setStoolEntries(JSON.parse(rawStool));
-  }, []);
-
-  // Persist to localStorage whenever entries change
+  // ✅ Only WRITE to localStorage when entries change
   useEffect(() => {
     localStorage.setItem(MEAL_STORAGE_KEY, JSON.stringify(mealEntries));
   }, [mealEntries]);
