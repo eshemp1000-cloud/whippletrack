@@ -1,5 +1,8 @@
 // src/App.tsx
-import React, { useEffect, useState, FormEvent } from "react";
+import { useEffect, useState } from "react";
+
+import type { FormEvent } from "react";
+
 
 type Screen = "today" | "meal" | "gas" | "stool";
 
@@ -156,6 +159,8 @@ function App() {
 
     setGasEntries(prev => [newEntry, ...prev]);
     setGasNote("");
+    setGasLevel("mild");
+    setBloatLevel("mild");
     setScreen("today");
   };
 
@@ -175,6 +180,12 @@ function App() {
     };
 
     setStoolEntries(prev => [newEntry, ...prev]);
+    // reset fields so setters are used and TypeScript is happy
+    setStoolType("formed");
+    setUrgency("calm");
+    setPain("none");
+    setGasRelief("no-change");
+    setBloodFlag("no");
     setStoolNote("");
     setScreen("today");
   };
@@ -266,12 +277,7 @@ function App() {
                   localStorage.removeItem(GAS_STORAGE_KEY);
                   localStorage.removeItem(STOOL_STORAGE_KEY);
                 }}
-                disabled={!hasAnyLogs}
-                style={{
-                  marginBottom: "0.75rem",
-                  opacity: hasAnyLogs ? 1 : 0.4,
-                  cursor: hasAnyLogs ? "pointer" : "default",
-                }}
+                style={{ marginBottom: "0.75rem" }}
               >
                 Clear All Logs
               </button>
@@ -280,23 +286,10 @@ function App() {
                 <div className="today-summary">{summaryText}</div>
               )}
 
-              {!hasAnyLogs && (
-                <div
-                  style={{
-                    marginTop: "0.5rem",
-                    fontSize: "0.9rem",
-                    opacity: 0.85,
-                    textAlign: "left",
-                  }}
-                >
-                  <div>No entries yet.</div>
-                  <div
-                    style={{
-                      marginTop: "0.25rem",
-                      fontSize: "0.82rem",
-                      opacity: 0.8,
-                    }}
-                  >
+              {logItems.length === 0 && (
+                <div className="today-empty">
+                  <div className="today-empty-title">No entries yet.</div>
+                  <div className="today-empty-text">
                     When you eat, feel gas or bloating, or have a bowel
                     movement, tap one of the buttons above. This screen is here
                     to keep a gentle record, not to judge you.
@@ -336,7 +329,7 @@ function App() {
         )}
 
         {screen === "meal" && (
-          <section className="card today-card">
+          <section className="card today-card meal-card">
             <h2 className="card-title">Meal</h2>
             <form onSubmit={handleSaveMeal}>
               <div style={{ marginBottom: "0.75rem" }}>
@@ -346,6 +339,7 @@ function App() {
                   value={mealDescription}
                   onChange={e => setMealDescription(e.target.value)}
                   style={{ width: "100%" }}
+                  placeholder="Example: Cheerios with banana and 6 Creon"
                 />
               </div>
 
@@ -357,6 +351,7 @@ function App() {
                   value={mealNote}
                   onChange={e => setMealNote(e.target.value)}
                   style={{ width: "100%", minHeight: "4rem" }}
+                  placeholder="Anything you want to remember about this meal."
                 />
               </div>
 
@@ -418,6 +413,7 @@ function App() {
                   value={gasNote}
                   onChange={e => setGasNote(e.target.value)}
                   style={{ width: "100%", minHeight: "4rem" }}
+                  placeholder="For example: gas woke me up at 3am, walking helped a bit."
                 />
               </div>
 
@@ -426,6 +422,8 @@ function App() {
                 type="button"
                 onClick={() => {
                   setGasNote("");
+                  setGasLevel("mild");
+                  setBloatLevel("mild");
                   setScreen("today");
                 }}
                 style={{ marginLeft: "0.5rem" }}
@@ -494,6 +492,7 @@ function App() {
                   value={stoolNote}
                   onChange={e => setStoolNote(e.target.value)}
                   style={{ width: "100%", minHeight: "4rem" }}
+                  placeholder="Example: cramping before, relief after, took Creon late."
                 />
               </div>
 
@@ -501,6 +500,11 @@ function App() {
               <button
                 type="button"
                 onClick={() => {
+                  setStoolType("formed");
+                  setUrgency("calm");
+                  setPain("none");
+                  setGasRelief("no-change");
+                  setBloodFlag("no");
                   setStoolNote("");
                   setScreen("today");
                 }}
