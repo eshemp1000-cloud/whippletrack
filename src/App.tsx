@@ -107,7 +107,7 @@ function App() {
     localStorage.setItem(STOOL_STORAGE_KEY, JSON.stringify(stoolEntries));
   }, [stoolEntries]);
 
-  // Delete helpers
+  // Delete helpers (no animation, just delete)
   const deleteMeal = (id: number) => {
     setMealEntries(prev => prev.filter(e => e.id !== id));
   };
@@ -266,7 +266,12 @@ function App() {
                   localStorage.removeItem(GAS_STORAGE_KEY);
                   localStorage.removeItem(STOOL_STORAGE_KEY);
                 }}
-                style={{ marginBottom: "0.75rem" }}
+                disabled={!hasAnyLogs}
+                style={{
+                  marginBottom: "0.75rem",
+                  opacity: hasAnyLogs ? 1 : 0.4,
+                  cursor: hasAnyLogs ? "pointer" : "default",
+                }}
               >
                 Clear All Logs
               </button>
@@ -275,20 +280,36 @@ function App() {
                 <div className="today-summary">{summaryText}</div>
               )}
 
-              {logItems.length === 0 && <div>No entries yet.</div>}
+              {!hasAnyLogs && (
+                <div
+                  style={{
+                    marginTop: "0.5rem",
+                    fontSize: "0.9rem",
+                    opacity: 0.85,
+                    textAlign: "left",
+                  }}
+                >
+                  <div>No entries yet.</div>
+                  <div
+                    style={{
+                      marginTop: "0.25rem",
+                      fontSize: "0.82rem",
+                      opacity: 0.8,
+                    }}
+                  >
+                    When you eat, feel gas or bloating, or have a bowel
+                    movement, tap one of the buttons above. This screen is here
+                    to keep a gentle record, not to judge you.
+                  </div>
+                </div>
+              )}
 
               {logItems.map(item => (
                 <div
                   key={`${item.type}-${item.id}`}
-                  
-                    className={`log-row log-${item.type}`}
-
-
-
+                  className={`log-row log-${item.type}`}
                 >
-                  <span
-                    className={`log-label log-${item.type.toUpperCase()}`}
-                  >
+                  <span className={`log-label log-${item.type}`}>
                     {item.type.toUpperCase()}
                   </span>
 
@@ -306,7 +327,7 @@ function App() {
                     }}
                     style={{ marginLeft: "0.5rem" }}
                   >
-                    ✕
+                    X
                   </button>
                 </div>
               ))}
