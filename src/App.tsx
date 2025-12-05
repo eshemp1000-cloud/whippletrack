@@ -541,11 +541,20 @@ function App() {
 A simple, shareable summary of your recent logs is coming soon.
 <br />
 No files. No spreadsheets. Just a clean screen for your appointment.
+<div id="copy-status" style={{ marginTop: "0.75rem", color: "#9aa4ff", fontSize: "0.9rem" }}></div>
+
 <br /><br />
 <button
   onClick={() => {
-    navigator.clipboard.writeText("Doctor summary coming soon.");
-    alert("Summary copied to clipboard.");
+navigator.clipboard.writeText("Doctor summary coming soon.");
+const msg = document.getElementById("copy-status");
+if (msg) {
+  msg.innerText = "Summary copied.";
+  setTimeout(() => {
+    msg.innerText = "";
+  }, 2000);
+}
+    
   }}
   style={{
     padding: "0.75rem 1.25rem",
