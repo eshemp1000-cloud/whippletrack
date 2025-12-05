@@ -536,7 +536,30 @@ function App() {
         textAlign: "center"
       }}
     >
-      Coming Soon
+      <strong>Doctor Visit Summary</strong>
+<br />
+A simple, shareable summary of your recent logs is coming soon.
+<br />
+No files. No spreadsheets. Just a clean screen for your appointment.
+<br /><br />
+<button
+  onClick={() => {
+    navigator.clipboard.writeText("Doctor summary coming soon.");
+    alert("Summary copied to clipboard.");
+  }}
+  style={{
+    padding: "0.75rem 1.25rem",
+    borderRadius: "10px",
+    background: "#1e293b",
+    color: "white",
+    border: "1px solid rgba(255,255,255,0.2)",
+    cursor: "pointer",
+    fontSize: "0.95rem"
+  }}
+>
+  Copy Summary
+</button>
+
     </div>
   </section>
 )}
