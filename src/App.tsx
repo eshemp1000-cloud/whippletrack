@@ -1,10 +1,8 @@
 // src/App.tsx
 import { useEffect, useState } from "react";
-
 import type { FormEvent } from "react";
 
-
-type Screen = "today" | "meal" | "gas" | "stool" | "doctor";
+type Screen = "today" | "meal" | "gas" | "stool" | "med" | "doctor";
 
 type GasLevel = "none" | "mild" | "moderate" | "severe";
 type BloatLevel = "none" | "mild" | "moderate" | "severe";
@@ -41,9 +39,18 @@ interface StoolEntry {
   note?: string;
 }
 
+interface MedicationEntry {
+  id: number;
+  createdAt: string;
+  name: string;
+  dose?: string;
+  note?: string;
+}
+
 const MEAL_STORAGE_KEY = "whippletrack_meal_entries";
 const GAS_STORAGE_KEY = "whippletrack_gas_entries";
 const STOOL_STORAGE_KEY = "whippletrack_stool_entries";
+const MED_STORAGE_KEY = "whippletrack_med_entries";
 
 function formatTime(date: Date): string {
   return date.toLocaleTimeString([], {
@@ -83,6 +90,15 @@ function App() {
     }
   });
 
+  const [medEntries, setMedEntries] = useState<MedicationEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem(MED_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [mealDescription, setMealDescription] = useState("");
   const [mealNote, setMealNote] = useState("");
 
@@ -97,6 +113,10 @@ function App() {
   const [bloodFlag, setBloodFlag] = useState<BloodFlag>("no");
   const [stoolNote, setStoolNote] = useState("");
 
+  const [medName, setMedName] = useState("");
+  const [medDose, setMedDose] = useState("");
+  const [medNote, setMedNote] = useState("");
+
   // Persist to localStorage when entries change
   useEffect(() => {
     localStorage.setItem(MEAL_STORAGE_KEY, JSON.stringify(mealEntries));
@@ -110,6 +130,10 @@ function App() {
     localStorage.setItem(STOOL_STORAGE_KEY, JSON.stringify(stoolEntries));
   }, [stoolEntries]);
 
+  useEffect(() => {
+    localStorage.setItem(MED_STORAGE_KEY, JSON.stringify(medEntries));
+  }, [medEntries]);
+
   // Delete helpers (no animation, just delete)
   const deleteMeal = (id: number) => {
     setMealEntries(prev => prev.filter(e => e.id !== id));
@@ -121,6 +145,10 @@ function App() {
 
   const deleteStool = (id: number) => {
     setStoolEntries(prev => prev.filter(e => e.id !== id));
+  };
+
+  const deleteMedication = (id: number) => {
+    setMedEntries(prev => prev.filter(e => e.id !== id));
   };
 
   const handleSaveMeal = (event: FormEvent) => {
@@ -190,8 +218,32 @@ function App() {
     setScreen("today");
   };
 
-  // Unified recent log (meals + gas + stool), newest first, labeled
-  type LogItemType = "meal" | "gas" | "stool";
+  const handleSaveMedication = (event: FormEvent) => {
+    event.preventDefault();
+    const now = new Date();
+
+    if (!medName.trim() && !medDose.trim() && !medNote.trim()) {
+      setScreen("today");
+      return;
+    }
+
+    const newEntry: MedicationEntry = {
+      id: now.getTime(),
+      createdAt: formatTime(now),
+      name: medName.trim() || "Medication logged",
+      dose: medDose.trim() ? medDose.trim() : undefined,
+      note: medNote.trim() ? medNote.trim() : undefined,
+    };
+
+    setMedEntries(prev => [newEntry, ...prev]);
+    setMedName("");
+    setMedDose("");
+    setMedNote("");
+    setScreen("today");
+  };
+
+  // Unified recent log (meals + gas + stool + meds), newest first, labeled
+  type LogItemType = "meal" | "gas" | "stool" | "med";
 
   interface LogItem {
     id: number;
@@ -219,6 +271,12 @@ function App() {
       type: "stool",
       text: `Stool: ${s.stoolType} stool`,
     })),
+    ...medEntries.map<LogItem>(m => ({
+      id: m.id,
+      createdAt: m.createdAt,
+      type: "med",
+      text: `Med: ${m.name}${m.dose ? ` (${m.dose})` : ""}`,
+    })),
   ]
     .sort((a, b) => b.id - a.id)
     .slice(0, 10);
@@ -227,7 +285,8 @@ function App() {
   const mealCount = mealEntries.length;
   const gasCount = gasEntries.length;
   const stoolCount = stoolEntries.length;
-  const hasAnyLogs = mealCount + gasCount + stoolCount > 0;
+  const medCount = medEntries.length;
+  const hasAnyLogs = mealCount + gasCount + stoolCount + medCount > 0;
 
   const summaryParts: string[] = [];
   if (mealCount > 0) {
@@ -239,6 +298,11 @@ function App() {
   if (stoolCount > 0) {
     summaryParts.push(
       `${stoolCount} stool log${stoolCount > 1 ? "s" : ""}`
+    );
+  }
+  if (medCount > 0) {
+    summaryParts.push(
+      `${medCount} medication log${medCount > 1 ? "s" : ""}`
     );
   }
   const summaryText = hasAnyLogs ? `So far: ${summaryParts.join(" • ")}` : "";
@@ -265,6 +329,9 @@ function App() {
               <button onClick={() => setScreen("stool")}>
                 Add Stool / Bowel Movement
               </button>
+              <button onClick={() => setScreen("med")}>
+                Add Medication
+              </button>
 
               <h3>Recent log</h3>
 
@@ -273,9 +340,11 @@ function App() {
                   setMealEntries([]);
                   setGasEntries([]);
                   setStoolEntries([]);
+                  setMedEntries([]);
                   localStorage.removeItem(MEAL_STORAGE_KEY);
                   localStorage.removeItem(GAS_STORAGE_KEY);
                   localStorage.removeItem(STOOL_STORAGE_KEY);
+                  localStorage.removeItem(MED_STORAGE_KEY);
                 }}
                 style={{ marginBottom: "0.75rem" }}
               >
@@ -290,9 +359,9 @@ function App() {
                 <div className="today-empty">
                   <div className="today-empty-title">No entries yet.</div>
                   <div className="today-empty-text">
-                    When you eat, feel gas or bloating, or have a bowel
-                    movement, tap one of the buttons above. This screen is here
-                    to keep a gentle record, not to judge you.
+                    When you eat, take medication, feel gas or bloating, or
+                    have a bowel movement, tap one of the buttons above. This
+                    screen is here to keep a gentle record, not to judge you.
                   </div>
                 </div>
               )}
@@ -317,6 +386,7 @@ function App() {
                       if (item.type === "meal") deleteMeal(item.id);
                       if (item.type === "gas") deleteGas(item.id);
                       if (item.type === "stool") deleteStool(item.id);
+                      if (item.type === "med") deleteMedication(item.id);
                     }}
                     style={{ marginLeft: "0.5rem" }}
                   >
@@ -515,121 +585,208 @@ function App() {
             </form>
           </section>
         )}
-      {screen === "doctor" && (
-  <section className="card">
-    <h2 style={{ fontSize: "1.6rem", marginBottom: "1rem" }}>
-      Doctor Summary
-    </h2>
 
-    <p style={{ fontSize: "1.1rem", lineHeight: "1.6", opacity: 0.9 }}>
-      This screen will soon show a simple visit summary you can share with
-      your doctor.
-    </p>
+        {screen === "med" && (
+          <section className="card today-card">
+            <h2 className="card-title">Medication</h2>
+            <form onSubmit={handleSaveMedication}>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>
+                  Medication name
+                </div>
+                <input
+                  type="text"
+                  value={medName}
+                  onChange={e => setMedName(e.target.value)}
+                  style={{ width: "100%" }}
+                  placeholder="Example: Creon, Omeprazole, Imodium"
+                />
+              </div>
 
-    <div
-      style={{
-        marginTop: "1.5rem",
-        padding: "1rem",
-        borderRadius: "12px",
-        background: "rgba(255,255,255,0.06)",
-        fontSize: "1.1rem",
-        textAlign: "center"
-      }}
-    >
-      <strong>Doctor Visit Summary</strong>
-<br />
-A simple, shareable summary of your recent logs is coming soon.
-<br />
-No files. No spreadsheets. Just a clean screen for your appointment.
-<div id="copy-status" style={{ marginTop: "0.75rem", color: "#9aa4ff", fontSize: "0.9rem" }}></div>
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>Dose (optional)</div>
+                <input
+                  type="text"
+                  value={medDose}
+                  onChange={e => setMedDose(e.target.value)}
+                  style={{ width: "100%" }}
+                  placeholder="Example: 25,000 x 6, 20 mg"
+                />
+              </div>
 
-<br /><br />
-<button
-onClick={() => {
-  const lines: string[] = [];
+              <div style={{ marginBottom: "0.75rem" }}>
+                <div style={{ marginBottom: "0.25rem" }}>
+                  Optional notes (timing, why you took it, effects)
+                </div>
+                <textarea
+                  value={medNote}
+                  onChange={e => setMedNote(e.target.value)}
+                  style={{ width: "100%", minHeight: "4rem" }}
+                  placeholder="Example: took with dinner, helped with cramping."
+                />
+              </div>
 
-  lines.push("WhippleTrack – Doctor Visit Summary");
-  lines.push("");
+              <button type="submit">Save</button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMedName("");
+                  setMedDose("");
+                  setMedNote("");
+                  setScreen("today");
+                }}
+                style={{ marginLeft: "0.5rem" }}
+              >
+                Cancel
+              </button>
+            </form>
+          </section>
+        )}
 
-  if (!hasAnyLogs) {
-    lines.push(
-      "No meals, gas/bloating, or stool logs have been recorded yet."
-    );
-  } else {
-    if (summaryText) {
-      lines.push(summaryText);
-      lines.push("");
-    }
+        {screen === "doctor" && (
+          <section className="card">
+            <h2 style={{ fontSize: "1.6rem", marginBottom: "1rem" }}>
+              Doctor Summary
+            </h2>
 
-    if (mealEntries.length > 0) {
-      lines.push("Meals (most recent first):");
-      mealEntries.slice(0, 5).forEach(entry => {
-        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
-        lines.push(
-          `- ${entry.createdAt}: ${entry.description}${notePart}`
-        );
-      });
-      lines.push("");
-    }
+            <p style={{ fontSize: "1.1rem", lineHeight: "1.6", opacity: 0.9 }}>
+              This screen shows a simple visit summary you can share with your
+              doctor.
+            </p>
 
-    if (gasEntries.length > 0) {
-      lines.push("Gas / bloating (most recent first):");
-      gasEntries.slice(0, 5).forEach(entry => {
-        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
-        lines.push(
-          `- ${entry.createdAt}: Gas ${entry.gasLevel}, Bloating ${entry.bloatLevel}${notePart}`
-        );
-      });
-      lines.push("");
-    }
+            <div
+              style={{
+                marginTop: "1.5rem",
+                padding: "1rem",
+                borderRadius: "12px",
+                background: "rgba(255,255,255,0.06)",
+                fontSize: "1.1rem",
+                textAlign: "center",
+              }}
+            >
+              <strong>Doctor Visit Summary</strong>
+              <br />
+              A simple, shareable summary of your recent logs.
+              <br />
+              No files. No spreadsheets. Just a clean screen for your
+              appointment.
+              <div
+                id="copy-status"
+                style={{
+                  marginTop: "0.75rem",
+                  color: "#9aa4ff",
+                  fontSize: "0.9rem",
+                }}
+              ></div>
 
-    if (stoolEntries.length > 0) {
-      lines.push("Stool / bowel movements (most recent first):");
-      stoolEntries.slice(0, 5).forEach(entry => {
-        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
-        const bloodText =
-          entry.bloodFlag === "no"
-            ? "Blood: no"
-            : entry.bloodFlag === "yes"
-            ? "Blood: yes"
-            : "Blood: unsure";
+              <br />
+              <br />
+              <button
+                onClick={() => {
+                  const lines: string[] = [];
 
-        lines.push(
-          `- ${entry.createdAt}: ${entry.stoolType} stool, Urgency ${entry.urgency}, ${bloodText}${notePart}`
-        );
-      });
-    }
-  }
+                  lines.push("WhippleTrack – Doctor Visit Summary");
+                  lines.push("");
 
-  const summaryToCopy = lines.join("\n");
+                  if (!hasAnyLogs) {
+                    lines.push(
+                      "No meals, gas/bloating, stool, or medication logs have been recorded yet."
+                    );
+                  } else {
+                    if (summaryText) {
+                      lines.push(summaryText);
+                      lines.push("");
+                    }
 
-  navigator.clipboard.writeText(summaryToCopy);
+                    if (mealEntries.length > 0) {
+                      lines.push("Meals (most recent first):");
+                      mealEntries.slice(0, 5).forEach(entry => {
+                        const notePart = entry.note
+                          ? ` – Note: ${entry.note}`
+                          : "";
+                        lines.push(
+                          `- ${entry.createdAt}: ${entry.description}${notePart}`
+                        );
+                      });
+                      lines.push("");
+                    }
 
-  const msg = document.getElementById("copy-status");
-  if (msg) {
-    msg.innerText = "Summary copied.";
-    setTimeout(() => {
-      msg.innerText = "";
-    }, 2000);
-  }
-}}
-  style={{
-    padding: "0.75rem 1.25rem",
-    borderRadius: "10px",
-    background: "#1e293b",
-    color: "white",
-    border: "1px solid rgba(255,255,255,0.2)",
-    cursor: "pointer",
-    fontSize: "0.95rem"
-  }}
->
-  Copy Summary
-</button>
+                    if (gasEntries.length > 0) {
+                      lines.push("Gas / bloating (most recent first):");
+                      gasEntries.slice(0, 5).forEach(entry => {
+                        const notePart = entry.note
+                          ? ` – Note: ${entry.note}`
+                          : "";
+                        lines.push(
+                          `- ${entry.createdAt}: Gas ${entry.gasLevel}, Bloating ${entry.bloatLevel}${notePart}`
+                        );
+                      });
+                      lines.push("");
+                    }
 
-    </div>
-  </section>
-)}
+                    if (stoolEntries.length > 0) {
+                      lines.push("Stool / bowel movements (most recent first):");
+                      stoolEntries.slice(0, 5).forEach(entry => {
+                        const notePart = entry.note
+                          ? ` – Note: ${entry.note}`
+                          : "";
+                        const bloodText =
+                          entry.bloodFlag === "no"
+                            ? "Blood: no"
+                            : entry.bloodFlag === "yes"
+                            ? "Blood: yes"
+                            : "Blood: unsure";
 
+                        lines.push(
+                          `- ${entry.createdAt}: ${entry.stoolType} stool, Urgency ${entry.urgency}, ${bloodText}${notePart}`
+                        );
+                      });
+                      lines.push("");
+                    }
+
+                    if (medEntries.length > 0) {
+                      lines.push("Medications (most recent first):");
+                      medEntries.slice(0, 5).forEach(entry => {
+                        const dosePart = entry.dose
+                          ? ` – Dose: ${entry.dose}`
+                          : "";
+                        const notePart = entry.note
+                          ? ` – Note: ${entry.note}`
+                          : "";
+                        lines.push(
+                          `- ${entry.createdAt}: ${entry.name}${dosePart}${notePart}`
+                        );
+                      });
+                    }
+                  }
+
+                  const summaryToCopy = lines.join("\n");
+
+                  navigator.clipboard.writeText(summaryToCopy);
+
+                  const msg = document.getElementById("copy-status");
+                  if (msg) {
+                    msg.innerText = "Summary copied.";
+                    setTimeout(() => {
+                      msg.innerText = "";
+                    }, 2000);
+                  }
+                }}
+                style={{
+                  padding: "0.75rem 1.25rem",
+                  borderRadius: "10px",
+                  background: "#1e293b",
+                  color: "white",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  cursor: "pointer",
+                  fontSize: "0.95rem",
+                }}
+              >
+                Copy Summary
+              </button>
+            </div>
+          </section>
+        )}
       </main>
 
       <nav className="bottom-nav">
@@ -637,8 +794,8 @@ onClick={() => {
         <button onClick={() => setScreen("meal")}>Meal</button>
         <button onClick={() => setScreen("gas")}>Gas</button>
         <button onClick={() => setScreen("stool")}>Stool</button>
+        <button onClick={() => setScreen("med")}>Med</button>
         <button onClick={() => setScreen("doctor")}>Doctor</button>
-
       </nav>
     </div>
   );
