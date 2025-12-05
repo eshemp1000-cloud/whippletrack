@@ -545,17 +545,74 @@ No files. No spreadsheets. Just a clean screen for your appointment.
 
 <br /><br />
 <button
-  onClick={() => {
-navigator.clipboard.writeText("Doctor summary coming soon.");
-const msg = document.getElementById("copy-status");
-if (msg) {
-  msg.innerText = "Summary copied.";
-  setTimeout(() => {
-    msg.innerText = "";
-  }, 2000);
-}
-    
-  }}
+onClick={() => {
+  const lines: string[] = [];
+
+  lines.push("WhippleTrack – Doctor Visit Summary");
+  lines.push("");
+
+  if (!hasAnyLogs) {
+    lines.push(
+      "No meals, gas/bloating, or stool logs have been recorded yet."
+    );
+  } else {
+    if (summaryText) {
+      lines.push(summaryText);
+      lines.push("");
+    }
+
+    if (mealEntries.length > 0) {
+      lines.push("Meals (most recent first):");
+      mealEntries.slice(0, 5).forEach(entry => {
+        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
+        lines.push(
+          `- ${entry.createdAt}: ${entry.description}${notePart}`
+        );
+      });
+      lines.push("");
+    }
+
+    if (gasEntries.length > 0) {
+      lines.push("Gas / bloating (most recent first):");
+      gasEntries.slice(0, 5).forEach(entry => {
+        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
+        lines.push(
+          `- ${entry.createdAt}: Gas ${entry.gasLevel}, Bloating ${entry.bloatLevel}${notePart}`
+        );
+      });
+      lines.push("");
+    }
+
+    if (stoolEntries.length > 0) {
+      lines.push("Stool / bowel movements (most recent first):");
+      stoolEntries.slice(0, 5).forEach(entry => {
+        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
+        const bloodText =
+          entry.bloodFlag === "no"
+            ? "Blood: no"
+            : entry.bloodFlag === "yes"
+            ? "Blood: yes"
+            : "Blood: unsure";
+
+        lines.push(
+          `- ${entry.createdAt}: ${entry.stoolType} stool, Urgency ${entry.urgency}, ${bloodText}${notePart}`
+        );
+      });
+    }
+  }
+
+  const summaryToCopy = lines.join("\n");
+
+  navigator.clipboard.writeText(summaryToCopy);
+
+  const msg = document.getElementById("copy-status");
+  if (msg) {
+    msg.innerText = "Summary copied.";
+    setTimeout(() => {
+      msg.innerText = "";
+    }, 2000);
+  }
+}}
   style={{
     padding: "0.75rem 1.25rem",
     borderRadius: "10px",
