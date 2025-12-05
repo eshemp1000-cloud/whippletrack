@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 
-type Screen = "today" | "meal" | "gas" | "stool";
+type Screen = "today" | "meal" | "gas" | "stool" | "doctor";
 
 type GasLevel = "none" | "mild" | "moderate" | "severe";
 type BloatLevel = "none" | "mild" | "moderate" | "severe";
@@ -515,6 +515,32 @@ function App() {
             </form>
           </section>
         )}
+      {screen === "doctor" && (
+  <section className="card">
+    <h2 style={{ fontSize: "1.6rem", marginBottom: "1rem" }}>
+      Doctor Summary
+    </h2>
+
+    <p style={{ fontSize: "1.1rem", lineHeight: "1.6", opacity: 0.9 }}>
+      This screen will soon show a simple visit summary you can share with
+      your doctor.
+    </p>
+
+    <div
+      style={{
+        marginTop: "1.5rem",
+        padding: "1rem",
+        borderRadius: "12px",
+        background: "rgba(255,255,255,0.06)",
+        fontSize: "1.1rem",
+        textAlign: "center"
+      }}
+    >
+      Coming Soon
+    </div>
+  </section>
+)}
+
       </main>
 
       <nav className="bottom-nav">
@@ -522,6 +548,8 @@ function App() {
         <button onClick={() => setScreen("meal")}>Meal</button>
         <button onClick={() => setScreen("gas")}>Gas</button>
         <button onClick={() => setScreen("stool")}>Stool</button>
+        <button onClick={() => setScreen("doctor")}>Doctor</button>
+
       </nav>
     </div>
   );
