@@ -858,10 +858,10 @@ const [copyStatus, setCopyStatus] = useState("");
       lines.push("Meals (most recent first):");
       filteredMealEntries.slice(0, 5).forEach(entry => {
         const notePart = entry.note ? ` – Note: ${entry.note}` : "";
-        lines.push(
- `- ${formatTime(new Date(entry.createdAt))}: ${entry.description}${notePart}`
+lines.push(
+  `- ${entry.description}${notePart}`
+);
 
-        );
       });
       lines.push("");
     }
@@ -871,10 +871,10 @@ const [copyStatus, setCopyStatus] = useState("");
       lines.push("Gas / bloating (most recent first):");
       filteredGasEntries.slice(0, 5).forEach(entry => {
         const notePart = entry.note ? ` – Note: ${entry.note}` : "";
-        lines.push(
-          `- ${formatTime(new Date(entry.createdAt)
-)}: Gas ${entry.gasLevel}, Bloating ${entry.bloatLevel}${notePart}`
-        );
+lines.push(
+  `- Gas ${entry.gasLevel}, Bloating ${entry.bloatLevel}${notePart}`
+);
+
       });
       lines.push("");
     }
@@ -884,9 +884,10 @@ const [copyStatus, setCopyStatus] = useState("");
     lines.push("Stool / bowel movements (most recent first):");
     filteredStoolEntries.slice(0, 5).forEach(entry => {
       const notePart = entry.note ? ` — Note: ${entry.note}` : "";
-      lines.push(
-        `- ${formatTime(new Date(entry.createdAt))}: Stool ${entry.stoolType}, Urgency ${entry.urgency}, Blood: ${entry.bloodFlag}${notePart}`
-      );
+lines.push(
+  `- Stool ${entry.stoolType}, Urgency ${entry.urgency}, Blood: ${entry.bloodFlag}${notePart}`
+);
+
     });
     lines.push("");
   }
@@ -898,10 +899,10 @@ const [copyStatus, setCopyStatus] = useState("");
       filteredMedEntries.slice(0, 5).forEach(entry => {
         const notePart = entry.note ? ` – Note: ${entry.note}` : "";
         // We lean on the note here, since your note already carries rich detail.
-        lines.push(
-          `- ${formatTime(new Date(entry.createdAt)
-)}${notePart ? `: ${notePart.slice(3)}` : ""}`
-        );
+lines.push(
+  `- ${notePart ? notePart.slice(3) : "Medication taken"}`
+);
+
       });
       lines.push("");
     }
