@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 type Screen = "today" | "meal" | "gas" | "stool" | "med" | "doctor";
+type DoctorSummaryRange = "today" | "7days" | "30days";
 
 type GasLevel = "none" | "mild" | "moderate" | "severe";
 type BloatLevel = "none" | "mild" | "moderate" | "severe";
@@ -52,15 +53,35 @@ const GAS_STORAGE_KEY = "whippletrack_gas_entries";
 const STOOL_STORAGE_KEY = "whippletrack_stool_entries";
 const MED_STORAGE_KEY = "whippletrack_med_entries";
 
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString([], {
+function formatTime(date: Date | string | number): string {
+  if (!date) return "Unknown time";
+
+  const actualDate =
+    date instanceof Date
+      ? date
+      : new Date(
+          typeof date === "string" || typeof date === "number"
+            ? date
+            : ""
+        );
+
+  if (isNaN(actualDate.getTime())) {
+    return "Unknown time";
+  }
+
+  return actualDate.toLocaleTimeString([], {
     hour: "numeric",
     minute: "2-digit",
   });
 }
 
+
+
 function App() {
   const [screen, setScreen] = useState<Screen>("today");
+const [summaryRange, setSummaryRange] =
+  useState<DoctorSummaryRange>("today");
+const [copyStatus, setCopyStatus] = useState("");
 
   // Initialize from localStorage so refresh works
   const [mealEntries, setMealEntries] = useState<MealEntry[]>(() => {
@@ -652,7 +673,77 @@ function App() {
             <p style={{ fontSize: "1.1rem", lineHeight: "1.6", opacity: 0.9 }}>
               This screen shows a simple visit summary you can share with your
               doctor.
-            </p>
+            </p>          <div
+            style={{
+              marginTop: "1rem",
+              marginBottom: "0.75rem",
+              fontSize: "0.95rem",
+            }}
+          >
+            <span style={{ marginRight: "0.5rem", opacity: 0.8 }}>
+              Time range:
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setSummaryRange("today")}
+              style={{
+                padding: "0.25rem 0.75rem",
+                borderRadius: "999px",
+                border: "1px solid rgba(255,255,255,0.3)",
+                background:
+                  summaryRange === "today"
+                    ? "rgba(148,163,253,0.35)"
+                    : "transparent",
+                color: "white",
+                marginRight: "0.25rem",
+                cursor: "pointer",
+                fontSize: "0.85rem",
+              }}
+            >
+              Today
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSummaryRange("7days")}
+              style={{
+                padding: "0.25rem 0.75rem",
+                borderRadius: "999px",
+                border: "1px solid rgba(255,255,255,0.3)",
+                background:
+                  summaryRange === "7days"
+                    ? "rgba(148,163,253,0.35)"
+                    : "transparent",
+                color: "white",
+                marginRight: "0.25rem",
+                cursor: "pointer",
+                fontSize: "0.85rem",
+              }}
+            >
+              Last 7 days
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSummaryRange("30days")}
+              style={{
+                padding: "0.25rem 0.75rem",
+                borderRadius: "999px",
+                border: "1px solid rgba(255,255,255,0.3)",
+                background:
+                  summaryRange === "30days"
+                    ? "rgba(148,163,253,0.35)"
+                    : "transparent",
+                color: "white",
+                cursor: "pointer",
+                fontSize: "0.85rem",
+              }}
+            >
+              Last 30 days
+            </button>
+          </div>
+
 
             <div
               style={{
@@ -683,106 +774,148 @@ function App() {
               <br />
               <button
                 onClick={() => {
-                  const lines: string[] = [];
+  const now = new Date();
 
-                  lines.push("WhippleTrack – Doctor Visit Summary");
-                  lines.push("");
+  const isInRange = (createdAt: string): boolean => {
+    const d = new Date(createdAt);
+    if (Number.isNaN(d.getTime())) {
+      // If we somehow have a bad date, keep it in the summary
+      return true;
+    }
 
-                  if (!hasAnyLogs) {
-                    lines.push(
-                      "No meals, gas/bloating, stool, or medication logs have been recorded yet."
-                    );
-                  } else {
-                    if (summaryText) {
-                      lines.push(summaryText);
-                      lines.push("");
-                    }
+    if (summaryRange === "today") {
+      return (
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+      );
+    }
 
-                    if (mealEntries.length > 0) {
-                      lines.push("Meals (most recent first):");
-                      mealEntries.slice(0, 5).forEach(entry => {
-                        const notePart = entry.note
-                          ? ` – Note: ${entry.note}`
-                          : "";
-                        lines.push(
-                          `- ${entry.createdAt}: ${entry.description}${notePart}`
-                        );
-                      });
-                      lines.push("");
-                    }
+    const daysAgo = (n: number) => {
+      const copy = new Date(now);
+      copy.setDate(copy.getDate() - n);
+      return copy;
+    };
 
-                    if (gasEntries.length > 0) {
-                      lines.push("Gas / bloating (most recent first):");
-                      gasEntries.slice(0, 5).forEach(entry => {
-                        const notePart = entry.note
-                          ? ` – Note: ${entry.note}`
-                          : "";
-                        lines.push(
-                          `- ${entry.createdAt}: Gas ${entry.gasLevel}, Bloating ${entry.bloatLevel}${notePart}`
-                        );
-                      });
-                      lines.push("");
-                    }
+    if (summaryRange === "7days") {
+      const sevenDaysAgo = daysAgo(7);
+      return d >= sevenDaysAgo;
+    }
 
-                    if (stoolEntries.length > 0) {
-                      lines.push("Stool / bowel movements (most recent first):");
-                      stoolEntries.slice(0, 5).forEach(entry => {
-                        const notePart = entry.note
-                          ? ` – Note: ${entry.note}`
-                          : "";
-                        const bloodText =
-                          entry.bloodFlag === "no"
-                            ? "Blood: no"
-                            : entry.bloodFlag === "yes"
-                            ? "Blood: yes"
-                            : "Blood: unsure";
+    if (summaryRange === "30days") {
+      const thirtyDaysAgo = daysAgo(30);
+      return d >= thirtyDaysAgo;
+    }
 
-                        lines.push(
-                          `- ${entry.createdAt}: ${entry.stoolType} stool, Urgency ${entry.urgency}, ${bloodText}${notePart}`
-                        );
-                      });
-                      lines.push("");
-                    }
+    return true;
+  };
 
-                    if (medEntries.length > 0) {
-                      lines.push("Medications (most recent first):");
-                      medEntries.slice(0, 5).forEach(entry => {
-                        const dosePart = entry.dose
-                          ? ` – Dose: ${entry.dose}`
-                          : "";
-                        const notePart = entry.note
-                          ? ` – Note: ${entry.note}`
-                          : "";
-                        lines.push(
-                          `- ${entry.createdAt}: ${entry.name}${dosePart}${notePart}`
-                        );
-                      });
-                    }
-                  }
+  const filteredMealEntries = mealEntries.filter(entry =>
+    isInRange(entry.createdAt)
+  );
+  const filteredGasEntries = gasEntries.filter(entry =>
+    isInRange(entry.createdAt)
+  );
+  const filteredStoolEntries = stoolEntries.filter(entry =>
+    isInRange(entry.createdAt)
+  );
+  const filteredMedEntries = medEntries.filter(entry =>
+    isInRange(entry.createdAt)
+  );
 
-                  const summaryToCopy = lines.join("\n");
+  const hasAnyLogsInRange =
+    filteredMealEntries.length > 0 ||
+    filteredGasEntries.length > 0 ||
+    filteredStoolEntries.length > 0 ||
+    filteredMedEntries.length > 0;
 
-                  navigator.clipboard.writeText(summaryToCopy);
+  const lines: string[] = [];
 
-                  const msg = document.getElementById("copy-status");
-                  if (msg) {
-                    msg.innerText = "Summary copied.";
-                    setTimeout(() => {
-                      msg.innerText = "";
-                    }, 2000);
-                  }
-                }}
-                style={{
-                  padding: "0.75rem 1.25rem",
-                  borderRadius: "10px",
-                  background: "#1e293b",
-                  color: "white",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                  cursor: "pointer",
-                  fontSize: "0.95rem",
-                }}
+  // Header that reflects the chosen time range
+  const header =
+    summaryRange === "today"
+      ? "WhippleTrack – Doctor Visit Summary TODAY"
+      : summaryRange === "7days"
+      ? "WhippleTrack – Doctor Visit Summary LAST 7 DAYS"
+      : "WhippleTrack – Doctor Visit Summary LAST 30 DAYS";
+
+  lines.push(header);
+  lines.push("");
+
+  if (!hasAnyLogsInRange) {
+    lines.push(
+      "No meals, gas/bloating, stool, or medication logs in the selected time range."
+    );
+  } else {
+    // Optional free-text summary from the user, if you already have this
+    if (summaryText) {
+      lines.push(summaryText);
+      lines.push("");
+    }
+
+    // Meals
+    if (filteredMealEntries.length > 0) {
+      lines.push("Meals (most recent first):");
+      filteredMealEntries.slice(0, 5).forEach(entry => {
+        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
+        lines.push(
+ `- ${formatTime(new Date(entry.createdAt))}: ${entry.description}${notePart}`
+
+        );
+      });
+      lines.push("");
+    }
+
+    // Gas / bloating
+    if (filteredGasEntries.length > 0) {
+      lines.push("Gas / bloating (most recent first):");
+      filteredGasEntries.slice(0, 5).forEach(entry => {
+        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
+        lines.push(
+          `- ${formatTime(new Date(entry.createdAt)
+)}: Gas ${entry.gasLevel}, Bloating ${entry.bloatLevel}${notePart}`
+        );
+      });
+      lines.push("");
+    }
+
+      // Stool / bowel movements
+  if (filteredStoolEntries.length > 0) {
+    lines.push("Stool / bowel movements (most recent first):");
+    filteredStoolEntries.slice(0, 5).forEach(entry => {
+      const notePart = entry.note ? ` — Note: ${entry.note}` : "";
+      lines.push(
+        `- ${formatTime(new Date(entry.createdAt))}: Stool ${entry.stoolType}, Urgency ${entry.urgency}, Blood: ${entry.bloodFlag}${notePart}`
+      );
+    });
+    lines.push("");
+  }
+
+
+    // Medications
+    if (filteredMedEntries.length > 0) {
+      lines.push("Medications (most recent first):");
+      filteredMedEntries.slice(0, 5).forEach(entry => {
+        const notePart = entry.note ? ` – Note: ${entry.note}` : "";
+        // We lean on the note here, since your note already carries rich detail.
+        lines.push(
+          `- ${formatTime(new Date(entry.createdAt)
+)}${notePart ? `: ${notePart.slice(3)}` : ""}`
+        );
+      });
+      lines.push("");
+    }
+  }
+
+  const fullSummary = lines.join("\n");
+  void navigator.clipboard.writeText(fullSummary);
+  setCopyStatus("Summary copied");
+}}
+
               >
                 Copy Summary
+                {copyStatus && <div id="copy-status">{copyStatus}</div>}
+
               </button>
             </div>
           </section>
