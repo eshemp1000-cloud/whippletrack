@@ -923,8 +923,14 @@ lines.push(
   onClick={() => window.print()}
   style={{ marginLeft: "0.75rem", padding: "0.25rem 0.75rem", borderRadius: "999px" }}
 >
-  Print / PDF
+  Print / Save PDF for MyChart
+
 </button>
+<p style={{ marginTop: "0.75rem", fontSize: "0.8rem", opacity: 0.8 }}>
+  To share this in MyChart, tap “Print / Save PDF for MyChart”, choose “Save as PDF”
+  in the print dialog, then upload that file in MyChart or your hospital portal.
+</p>
+
 
             </div>
           </section>
