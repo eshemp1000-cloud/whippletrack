@@ -918,6 +918,14 @@ lines.push(
                 {copyStatus && <div id="copy-status">{copyStatus}</div>}
 
               </button>
+              <button
+  type="button"
+  onClick={() => window.print()}
+  style={{ marginLeft: "0.75rem", padding: "0.25rem 0.75rem", borderRadius: "999px" }}
+>
+  Print / PDF
+</button>
+
             </div>
           </section>
         )}

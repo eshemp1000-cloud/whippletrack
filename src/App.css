@@ -298,3 +298,20 @@ select:focus-visible {
   min-height: 80px;
   resize: none;
 }
+
+@media print {
+  body {
+    background: white !important;
+    color: #000 !important;
+  }
+
+  .bottom-nav {
+    display: none !important;
+  }
+
+  button {
+    display: none !important;
+  }
+}
+
+
