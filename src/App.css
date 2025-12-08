@@ -300,3 +300,10 @@ select:focus-visible {
     box-sizing: border-box;
   }
 }
+/* === EMERGENCY MOBILE SAFE-PADDING OVERRIDE === */
+@media (max-width: 600px) {
+  body * {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+}
