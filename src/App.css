@@ -8,21 +8,22 @@
 
 body {
   margin: 0;
-  padding: 0;
+  padding: 0 1rem;  /* <-- new: 16px gutter on left & right */
   background: radial-gradient(circle at top, #020617 0%, #020617 45%, #000 100%);
-  color: #f9fafb;
+  color: #f9fabf;
   font-size: 16px;
   line-height: 1.5;
 }
+
 
 #root {
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding: 1rem;
+  padding: 0;          /* <-- set to 0 now */
   box-sizing: border-box;
-  /* overflow-x: hidden;  <-- remove this line */
 }
+
 
 
 
@@ -36,7 +37,9 @@ body {
 
 .app-header {
   margin-bottom: 1.5rem;
+  padding: 0 1.25rem;
 }
+
 
 .app-title {
   font-size: 1.4rem;
