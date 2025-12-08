@@ -16,10 +16,14 @@ body {
 }
 
 #root {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 1rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
+
 
 /* App shell and header */
 
